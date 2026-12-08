@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { fileStore } from '@/lib/store/filesystem'
 import { SiteFooter } from '@/components/SiteChrome'
+import { JsonLd } from '@/components/JsonLd'
+import { organizationSchema, websiteSchema } from '@/lib/schema'
 import { SITE, formatDateShort, weekNumber } from '@/lib/site'
 
 export default async function HomePage() {
@@ -9,6 +11,7 @@ export default async function HomePage() {
 
   return (
     <div>
+      <JsonLd data={[organizationSchema(), websiteSchema()]} />
       {/* Hero — solid lighter red sampled from the live page (#CB343A, the
           mid stop of its hero gradient). Gold display. */}
       <section

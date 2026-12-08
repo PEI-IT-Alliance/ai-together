@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
+import { SITE_URL } from '@/lib/site'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -21,7 +22,10 @@ const jetbrains = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://aitogether.peiitalliance.com'),
+  metadataBase: new URL(SITE_URL),
+  // Relative canonical: each route resolves it against metadataBase, so every
+  // page points at its own absolute URL. Pages may override.
+  alternates: { canonical: './' },
   title: {
     default: 'AI Together Sessions · PEI IT Alliance',
     template: '%s · AI Together',

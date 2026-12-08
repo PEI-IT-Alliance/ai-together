@@ -8,6 +8,8 @@ import { renderMarkdown } from '@/lib/markdown'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
 import { PhotoStrip } from '@/components/PhotoStrip'
 import { SessionReader } from '@/components/SessionReader'
+import { JsonLd } from '@/components/JsonLd'
+import { eventSchema } from '@/lib/schema'
 import { SITE, formatDate, weekNumber } from '@/lib/site'
 
 export async function generateStaticParams() {
@@ -58,30 +60,15 @@ export default async function SessionPage({
   const newer = idx > 0 ? all[idx - 1] : null
   const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Event',
-    name: meta.title,
-    startDate: meta.date,
-    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    eventStatus: 'https://schema.org/EventScheduled',
-    location: {
-      '@type': 'Place',
-      name: 'The Foundry',
-      address: meta.location ?? SITE.location,
-    },
-    organizer: { '@type': 'Organization', name: 'PEI IT Alliance' },
-    description: meta.summary,
-    ...(meta.photos[0]
-      ? {
-          image: {
-            '@type': 'ImageObject',
-            url: `${SITE.url}${meta.photos[0].src}`,
-            caption: meta.photos[0].alt,
-          },
-        }
-      : {}),
-  }
+  const jsonLd = eventSchema({
+    slug,
+    title: meta.title,
+    date: meta.date,
+    summary: meta.summary,
+    address: meta.location ?? SITE.location,
+    imageUrl: meta.photos[0] ? `${SITE.url}${meta.photos[0].src}` : undefined,
+    imageCaption: meta.photos[0]?.alt,
+  })
 
   return (
     <div>
@@ -182,10 +169,7 @@ export default async function SessionPage({
 
       <SiteFooter />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
     </div>
   )
 }

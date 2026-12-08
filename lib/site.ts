@@ -1,12 +1,20 @@
 // Site-wide constants and date helpers. Only string-argument Date construction
 // is used (no Date.now / argless new Date) so this runs anywhere.
 
+/** Single source of truth for the public origin. Used by metadataBase, the
+ * sitemap, robots and JSON-LD. No trailing slash. */
+export const SITE_URL = 'https://ai-together.peiitalliance.com'
+
 export const SITE = {
   name: 'AI Together',
   tagline: 'The weekly session at The Foundry',
-  domain: 'aitogether.peiitalliance.com',
-  url: 'https://aitogether.peiitalliance.com',
+  domain: new URL(SITE_URL).host,
+  url: SITE_URL,
   parentUrl: 'https://peiitalliance.com/ai-together',
+  /** The publishing organization (the PEI IT Alliance main site). */
+  orgName: 'PEI IT Alliance',
+  orgUrl: 'https://www.peiitalliance.com',
+  orgLogo: 'https://www.peiitalliance.com/pei-it-alliance-logo-dark.png',
   location: 'The Foundry, 163 Great George Street, Charlottetown',
   invite: 'New here? You need nothing prepared. Just say hello.',
 }

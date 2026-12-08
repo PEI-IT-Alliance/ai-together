@@ -95,3 +95,34 @@ Block `kind` drives the level badge: `welcome`, `win`, `starter`,
   in three contexts: studio outline, present-mode progress, public recap
   timeline.
 
+
+## SEO: sitemap, structured data, IndexNow
+
+The public origin lives in one place, `SITE_URL` in `lib/site.ts`
+(`https://ai-together.peiitalliance.com`). `metadataBase`, `/sitemap.xml`,
+`/robots.txt` and the JSON-LD all read it. Every page gets a self-referencing
+canonical from the root layout.
+
+`/sitemap.xml` is generated from the published sessions, the presenter index
+and the supplemental docs, so new content appears on its own. Recap pages are
+`noindex` and are left out.
+
+The homepage carries `Organization` and `WebSite` JSON-LD; each session page
+carries an `Event` that points back to the organization.
+
+### IndexNow
+
+The key file is `public/<key>.txt` (served at `/<key>.txt`). Put the same key
+in `INDEXNOW_KEY` (never commit it to an `.env` file); if the variable is
+unset the script falls back to the key file in `public/`.
+
+After a deploy:
+
+```bash
+INDEXNOW_KEY=<key> node scripts/indexnow-submit.mjs --since 2026-12-01
+node scripts/indexnow-submit.mjs --dry-run   # preview, sends nothing
+```
+
+`--since` limits the batch to sitemap URLs whose `lastmod` is on or after that
+date; omit it to submit everything. Ahrefs can also submit to IndexNow itself:
+paste the key into Ahrefs, Site Audit, project settings, IndexNow.
