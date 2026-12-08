@@ -7,6 +7,9 @@ import {
   serializeJsonLd,
   ORG_ID,
 } from './schema'
+import { parsePresenters } from './presenters'
+import { buildPresenterIndex } from './derive'
+import { parseSession } from './parse'
 import { buildSitemapEntries } from './sitemap-entries'
 import {
   DESC_MAX,
@@ -113,5 +116,55 @@ describe('description templates', () => {
     expect(m.alternates?.canonical).toBe('/x')
     expect(m.openGraph).toMatchObject({ url: '/x', images: [{ url: '/opengraph-image' }] })
     expect(m.twitter).toMatchObject({ card: 'summary_large_image' })
+  })
+})
+
+describe('presenter parsing', () => {
+  it('splits a combined field into people', () => {
+    expect(parsePresenters('Michael Easter, Apurva Roy Choudhary, Romasha').map((p) => p.name)).toEqual([
+      'Michael Easter',
+      'Apurva Roy Choudhary',
+      'Romasha',
+    ])
+  })
+  it('maps "hosted by X" to presenter X with a host role', () => {
+    expect(parsePresenters('hosted by Vivian Beer')).toEqual([
+      { name: 'Vivian Beer', key: 'vivian-beer', linkable: true, role: 'host' },
+    ])
+  })
+  it('normalises Apurva spellings to one key', () => {
+    for (const v of ['Apurva Roy Choudhury', 'Apurva Roy Chaudhary ', 'Apurva Roy Choudhary']) {
+      expect(parsePresenters(v)[0].key).toBe('apurva-roy-choudhary')
+    }
+  })
+  it('marks labels as not linkable', () => {
+    for (const v of ['Various', 'Group Discussion', 'Board of Directors', 'Unnamed Volunteer Firefighter']) {
+      expect(parsePresenters(v)[0].linkable).toBe(false)
+    }
+  })
+  it('keeps non-people out of the presenter index', () => {
+    const md = `---
+title: Week 1 - X
+date: 2026-07-29
+host: Michael Easter
+published: true
+---
+
+## A
+
+\`\`\`yaml
+kind: info
+presenter: Various
+\`\`\`
+
+## B
+
+\`\`\`yaml
+kind: win
+presenter: hosted by Vivian Beer, Kim Doyle
+\`\`\`
+`
+    const s = parseSession(md, '2026-07-29')
+    expect(buildPresenterIndex([s]).map((p) => p.key)).toEqual(['kim-doyle', 'vivian-beer'])
   })
 })

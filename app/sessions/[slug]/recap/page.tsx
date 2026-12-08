@@ -5,6 +5,7 @@ import { fileStore } from '@/lib/store/filesystem'
 import { renderMarkdown } from '@/lib/markdown'
 import { KindBadge } from '@/components/KindBadge'
 import { Prose } from '@/components/Prose'
+import { PresenterNames } from '@/components/PresenterNames'
 import { pageMetadata, recapDescription } from '@/lib/seo-meta'
 import { SITE, formatDate, weekNumber } from '@/lib/site'
 
@@ -26,7 +27,12 @@ export async function generateMetadata({
     description: recapDescription(s.meta),
     path: `/sessions/${slug}/recap`,
     type: 'article',
-    // noindex but follow, so links on the recap still pass through.
+    // Recaps stay noindex,follow BY DESIGN (decision recorded in the SEO
+    // linking PR). A recap is a print/share view that duplicates the session
+    // page, so indexing it would compete with /sessions/<date>. "follow" keeps
+    // links on it passing through. Recaps are also left out of the sitemap.
+    // Ahrefs "Noindex page" warnings for /sessions/*/recap are expected; do
+    // not "fix" them by removing this.
     robots: { index: false, follow: true },
   })
 }
@@ -65,7 +71,7 @@ export default async function RecapPage({
         {meta.title}
       </h1>
       <p className="mt-2 text-sm text-ink-soft">
-        Hosted by {meta.host}
+        Hosted by <PresenterNames value={meta.host} />
         {typeof meta.attendance === 'number'
           ? ` · ${meta.attendance} in the room`
           : ''}
@@ -81,7 +87,10 @@ export default async function RecapPage({
               </span>
               <KindBadge kind={b.meta.kind} />
               {b.meta.presenter && (
-                <span className="text-sm text-ink-soft">{b.meta.presenter}</span>
+                <PresenterNames
+                  value={b.meta.presenter}
+                  className="text-sm text-ink-soft"
+                />
               )}
             </div>
             <h2 className="font-display text-xl text-ink">{b.title}</h2>

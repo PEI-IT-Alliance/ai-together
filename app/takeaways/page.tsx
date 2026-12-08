@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { publishedSessions } from '@/lib/public-data'
 import { buildTakeaways } from '@/lib/derive'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
+import { PresenterNames } from '@/components/PresenterNames'
 import { KindBadge } from '@/components/KindBadge'
 import { formatDateShort } from '@/lib/site'
 
@@ -43,7 +44,7 @@ export default async function TakeawaysPage() {
                   </p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
                     <KindBadge kind={t.kind} />
-                    {t.presenter && <span>{t.presenter}</span>}
+                    {t.presenter && <PresenterNames value={t.presenter} />}
                     <span aria-hidden>·</span>
                     <Link
                       href={`/sessions/${t.slug}`}

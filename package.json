@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:links": "node scripts/check-links.mjs",
-    "check:meta": "node scripts/check-meta.mjs"
+    "check:meta": "node scripts/check-meta.mjs",
+    "check:inbound": "node scripts/check-inbound.mjs"
   },
   "dependencies": {
     "@codemirror/lang-markdown": "^6.5.1",

@@ -7,6 +7,7 @@ import { publishedSessions } from '@/lib/public-data'
 import { renderMarkdown } from '@/lib/markdown'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
 import { PhotoStrip } from '@/components/PhotoStrip'
+import { PresenterNames } from '@/components/PresenterNames'
 import { SessionReader } from '@/components/SessionReader'
 import { JsonLd } from '@/components/JsonLd'
 import { eventSchema } from '@/lib/schema'
@@ -96,7 +97,9 @@ export default async function SessionPage({
           {meta.title}
         </h1>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
-          <span>Hosted by {meta.host}</span>
+          <span>
+            Hosted by <PresenterNames value={meta.host} />
+          </span>
           {typeof meta.attendance === 'number' && (
             <span className="mono">{meta.attendance} in the room</span>
           )}
