@@ -10,6 +10,7 @@ import { PhotoStrip } from '@/components/PhotoStrip'
 import { SessionReader } from '@/components/SessionReader'
 import { JsonLd } from '@/components/JsonLd'
 import { eventSchema } from '@/lib/schema'
+import { pageMetadata, sessionDescription } from '@/lib/seo-meta'
 import { SITE, formatDate, weekNumber } from '@/lib/site'
 
 export async function generateStaticParams() {
@@ -25,15 +26,14 @@ export async function generateMetadata({
   const { slug } = await params
   const s = await fileStore().get(slug)
   if (!s) return { title: 'Session not found' }
-  return {
+  return pageMetadata({
     title: s.meta.title,
-    description: s.meta.summary,
-    openGraph: {
-      title: s.meta.title,
-      description: s.meta.summary,
-      type: 'article',
-    },
-  }
+    description: sessionDescription(s.meta),
+    path: `/sessions/${slug}`,
+    type: 'article',
+    // Per-session card (title, date, week), served by ./opengraph-image.
+    image: `/sessions/${slug}/opengraph-image`,
+  })
 }
 
 export default async function SessionPage({

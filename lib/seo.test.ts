@@ -8,6 +8,16 @@ import {
   ORG_ID,
 } from './schema'
 import { buildSitemapEntries } from './sitemap-entries'
+import {
+  DESC_MAX,
+  DESC_MIN,
+  pageMetadata,
+  parseTitle,
+  presenterDescription,
+  recapDescription,
+  sessionDescription,
+  truncateAtWord,
+} from './seo-meta'
 
 describe('SITE_URL', () => {
   it('is the hyphenated production origin without a trailing slash', () => {
@@ -70,5 +80,38 @@ describe('buildSitemapEntries', () => {
   it('has unique URLs and dates hubs by the newest session', () => {
     expect(new Set(urls).size).toBe(urls.length)
     expect(entries[0].lastModified).toBe('2026-08-05')
+  })
+})
+
+describe('description templates', () => {
+  it('parses the week and topic from a title', () => {
+    expect(parseTitle('Week 17 - Board of Directors')).toEqual({ week: 17, topic: 'Board of Directors' })
+    expect(parseTitle('Week 14 -- Grok Bot')).toEqual({ week: 14, topic: 'Grok Bot' })
+    expect(parseTitle('Week 20 - AI in Action: PEI BioAlliance').topic).toBe('AI in Action: PEI BioAlliance')
+  })
+  it('keeps session descriptions in range, even for a one-word topic', () => {
+    const d = sessionDescription({ title: 'Week 12 -- Dots', date: '2026-11-25', summary: 'Week twelve. Dots' })
+    expect(d).toBe('Week 12 of AI Together at The Foundry in Charlottetown. Dots. Recap, demos and takeaways from November 25, 2026.')
+    expect(d.length).toBeGreaterThanOrEqual(DESC_MIN)
+    expect(d.length).toBeLessThanOrEqual(160)
+  })
+  it('prefers a substantial hand-written summary', () => {
+    const s = 'Week one. A few ground rules to set the tone, generating your writing voice, connecting Claude to your Google Drive, and building an app with zero code.'
+    expect(sessionDescription({ title: 'Week 1 -- x', date: '2026-07-29', summary: s })).toBe(s)
+  })
+  it('truncates at a word boundary', () => {
+    const t = truncateAtWord('word '.repeat(60))
+    expect(t.length).toBeLessThanOrEqual(DESC_MAX)
+    expect(t.endsWith('…')).toBe(true)
+  })
+  it('builds presenter and recap descriptions', () => {
+    expect(presenterDescription({ name: 'Kim Doyle', sessionTitles: ['Week 19 - AI applied in event marketing'] })).toContain('Kim Doyle presented AI applied in event marketing at AI Together')
+    expect(recapDescription({ title: 'Week 14 -- Grok Bot', date: '2026-10-28' })).toMatch(/^Recap of Week 14: Grok Bot\. /)
+  })
+  it('gives every page a self canonical, og:url, image and twitter card', () => {
+    const m = pageMetadata({ title: 'T', description: 'D', path: '/x' })
+    expect(m.alternates?.canonical).toBe('/x')
+    expect(m.openGraph).toMatchObject({ url: '/x', images: [{ url: '/opengraph-image' }] })
+    expect(m.twitter).toMatchObject({ card: 'summary_large_image' })
   })
 })

@@ -43,6 +43,11 @@ const LONG = new Intl.DateTimeFormat('en-CA', {
   day: 'numeric',
   year: 'numeric',
 })
+const MONTH_DAY_YEAR = new Intl.DateTimeFormat('en-CA', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+})
 const SHORT = new Intl.DateTimeFormat('en-CA', {
   month: 'short',
   day: 'numeric',
@@ -52,6 +57,11 @@ const SHORT = new Intl.DateTimeFormat('en-CA', {
 export function formatDate(iso: string): string {
   const d = toDate(iso)
   return d ? LONG.format(d) : iso
+}
+/** "October 28, 2026" (no weekday). */
+export function formatDateLong(iso: string): string {
+  const d = toDate(iso)
+  return d ? MONTH_DAY_YEAR.format(d) : iso
 }
 export function formatDateShort(iso: string): string {
   const d = toDate(iso)

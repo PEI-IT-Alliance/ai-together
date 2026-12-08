@@ -5,6 +5,7 @@ import { fileStore } from '@/lib/store/filesystem'
 import { renderMarkdown } from '@/lib/markdown'
 import { KindBadge } from '@/components/KindBadge'
 import { Prose } from '@/components/Prose'
+import { pageMetadata, recapDescription } from '@/lib/seo-meta'
 import { SITE, formatDate, weekNumber } from '@/lib/site'
 
 export async function generateStaticParams() {
@@ -19,11 +20,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const s = await fileStore().get(slug)
-  return {
-    title: s ? `${s.meta.title} — recap` : 'Recap',
+  if (!s) return { title: 'Recap', robots: { index: false, follow: true } }
+  return pageMetadata({
+    title: `${s.meta.title} — recap`,
+    description: recapDescription(s.meta),
+    path: `/sessions/${slug}/recap`,
+    type: 'article',
     // noindex but follow, so links on the recap still pass through.
     robots: { index: false, follow: true },
-  }
+  })
 }
 
 // Clean single-column print/share view (PRD §9). Navigation is quiet and

@@ -6,6 +6,7 @@ import { publishedSupplementalSlugs, supplementalPath } from '@/lib/public-data'
 import { renderMarkdown } from '@/lib/markdown'
 import { Prose } from '@/components/Prose'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
+import { pageMetadata, supplementalDescription } from '@/lib/seo-meta'
 import { formatDate, weekNumber } from '@/lib/site'
 
 // Companion docs a session links to (prompts, reference notes). Same layout
@@ -25,17 +26,12 @@ export async function generateMetadata({
   const { slug } = await params
   const doc = await fileStore().getSupplemental(slug)
   if (!doc) return { title: 'Not found' }
-  return {
+  return pageMetadata({
     title: doc.meta.title,
-    description: doc.meta.summary,
-    alternates: { canonical: supplementalPath(slug) },
-    openGraph: {
-      title: doc.meta.title,
-      description: doc.meta.summary,
-      type: 'article',
-      url: supplementalPath(slug),
-    },
-  }
+    description: supplementalDescription(doc.meta),
+    path: supplementalPath(slug),
+    type: 'article',
+  })
 }
 
 export default async function SupplementalPage({

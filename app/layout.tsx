@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { SITE_URL } from '@/lib/site'
+import { HOME_DESCRIPTION } from '@/lib/seo-meta'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -30,12 +31,12 @@ export const metadata: Metadata = {
     default: 'AI Together Sessions · PEI IT Alliance',
     template: '%s · AI Together',
   },
-  description:
-    'The weekly AI Together sessions at The Foundry. Recaps, presenters, and takeaways from every week.',
+  description: HOME_DESCRIPTION,
   openGraph: {
     siteName: 'AI Together Sessions',
     type: 'website',
   },
+  twitter: { card: 'summary_large_image' },
 }
 
 export default function RootLayout({

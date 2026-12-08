@@ -1,9 +1,17 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
+import { HOME_DESCRIPTION, pageMetadata } from '@/lib/seo-meta'
 import { fileStore } from '@/lib/store/filesystem'
 import { SiteFooter } from '@/components/SiteChrome'
 import { JsonLd } from '@/components/JsonLd'
 import { organizationSchema, websiteSchema } from '@/lib/schema'
 import { SITE, formatDateShort, weekNumber } from '@/lib/site'
+
+export const metadata: Metadata = pageMetadata({
+  title: 'AI Together Sessions · PEI IT Alliance',
+  description: HOME_DESCRIPTION,
+  path: '/',
+})
 
 export default async function HomePage() {
   const sessions = await fileStore().list()

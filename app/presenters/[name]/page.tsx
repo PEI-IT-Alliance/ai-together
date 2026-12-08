@@ -5,6 +5,7 @@ import { publishedSessions } from '@/lib/public-data'
 import { buildPresenterIndex, findPresenter } from '@/lib/derive'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
 import { KindBadge } from '@/components/KindBadge'
+import { pageMetadata, presenterDescription } from '@/lib/seo-meta'
 import { formatDateShort, weekNumber } from '@/lib/site'
 
 export async function generateStaticParams() {
@@ -19,7 +20,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { name } = await params
   const p = findPresenter(await publishedSessions(), name)
-  return { title: p ? p.name : 'Presenter' }
+  if (!p) return { title: 'Presenter' }
+  // No presenter photos exist in the data yet; the default social image applies.
+  return pageMetadata({
+    title: p.name,
+    description: presenterDescription({
+      name: p.name,
+      sessionTitles: p.blocks.map((b) => b.sessionTitle),
+    }),
+    path: `/presenters/${name}`,
+  })
 }
 
 export default async function PresenterPage({
