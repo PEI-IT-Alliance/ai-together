@@ -2,7 +2,7 @@
 title: Resources
 date: 2026-09-14
 host: AI Together
-summary: Tools and recommended viewing/reading.
+summary: Tools and recommended viewing and reading from AI Together sessions at The Foundry. A running list of what comes up in the room.
 tags: [resources]
 ---
 
