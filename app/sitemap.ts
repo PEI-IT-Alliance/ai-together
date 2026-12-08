@@ -1,12 +1,13 @@
 import type { MetadataRoute } from 'next'
 import { fileStore } from '@/lib/store/filesystem'
-import { publishedSessions } from '@/lib/public-data'
+import { publishedSessions, publishedSupplementalSlugs, supplementalPath } from '@/lib/public-data'
 import { buildPresenterIndex } from '@/lib/derive'
 import { SITE } from '@/lib/site'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sessions = await fileStore().list()
   const presenters = buildPresenterIndex(await publishedSessions())
+  const supplemental = await publishedSupplementalSlugs()
   const u = (path: string) => `${SITE.url}${path}`
 
   return [
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: s.date,
       priority: 0.8,
     })),
+    ...supplemental.map((slug) => ({ url: u(supplementalPath(slug)), priority: 0.5 })),
     ...presenters.map((p) => ({ url: u(`/presenters/${p.key}`), priority: 0.4 })),
   ]
 }

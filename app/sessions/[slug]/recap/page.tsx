@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fileStore } from '@/lib/store/filesystem'
 import { renderMarkdown } from '@/lib/markdown'
@@ -20,11 +21,13 @@ export async function generateMetadata({
   const s = await fileStore().get(slug)
   return {
     title: s ? `${s.meta.title} — recap` : 'Recap',
-    robots: { index: false },
+    // noindex but follow, so links on the recap still pass through.
+    robots: { index: false, follow: true },
   }
 }
 
-// Clean single-column print/share view (PRD §9). No navigation.
+// Clean single-column print/share view (PRD §9). Navigation is quiet and
+// hidden in print.
 export default async function RecapPage({
   params,
 }: {
@@ -35,6 +38,13 @@ export default async function RecapPage({
   if (!session || !session.meta.published) notFound()
 
   const { meta } = session
+
+  // Neighbouring recaps, published sessions only (list() is newest first).
+  const all = await fileStore().list()
+  const idx = all.findIndex((x) => x.slug === slug)
+  const newer = idx > 0 ? all[idx - 1] : null
+  const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null
+
   const wk = weekNumber(meta.date)
   const blockHtml = await Promise.all(
     session.blocks.map((b) => renderMarkdown(b.body)),
@@ -94,6 +104,20 @@ export default async function RecapPage({
       <p className="mono mt-10 border-t border-rule pt-4 text-[0.72rem] uppercase tracking-wider text-ink-soft">
         {SITE.domain}/sessions/{slug}
       </p>
+
+      <nav
+        aria-label="Recap navigation"
+        className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-ink-soft print:hidden"
+      >
+        <span className="flex flex-wrap gap-x-5 gap-y-1">
+          <Link href={`/sessions/${slug}`}>← Session page</Link>
+          <Link href="/sessions">All sessions</Link>
+        </span>
+        <span className="flex flex-wrap gap-x-5 gap-y-1">
+          {older && <Link href={`/sessions/${older.slug}/recap`}>← Previous recap</Link>}
+          {newer && <Link href={`/sessions/${newer.slug}/recap`}>Next recap →</Link>}
+        </span>
+      </nav>
     </main>
   )
 }

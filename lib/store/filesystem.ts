@@ -63,6 +63,21 @@ export class FileSessionStore implements SessionStore {
     }
   }
 
+  /** One supplemental doc by slug, or null. Slug is validated so it can never
+   * escape the supplemental directory. */
+  async getSupplemental(slug: string): Promise<Session | null> {
+    if (!/^[a-z0-9][a-z0-9-]*$/i.test(slug)) return null
+    try {
+      const raw = await fs.readFile(
+        path.join(SUPPLEMENTAL_DIR, `${slug}.md`),
+        'utf8',
+      )
+      return parseSession(raw, slug)
+    } catch {
+      return null
+    }
+  }
+
   /** A standing page from content/pages, e.g. `resources`. */
   async getPage(slug: string): Promise<Session | null> {
     try {
