@@ -85,6 +85,7 @@ for (const { url, recap } of pages) {
   if (!title) problems.push('missing <title>')
   if (!desc) problems.push('missing description')
   else if (desc.length < MIN || desc.length > MAX) problems.push(`description ${desc.length} chars`)
+  if (/^\s*[*#-] |\]\(/.test(desc)) problems.push('description looks like markdown')
   if (/\bTBD\b/i.test(`${title} ${desc} ${meta['og:description'] ?? ''}`)) problems.push('contains TBD')
   if (meta['og:description'] && meta['og:description'] !== desc) problems.push('og:description differs from description')
   if (meta['og:image'] && !meta['og:image'].startsWith(`${PROD}/`)) problems.push(`og:image host: ${meta['og:image']}`)
