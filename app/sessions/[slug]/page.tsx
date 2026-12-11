@@ -7,7 +7,11 @@ import { publishedSessions } from '@/lib/public-data'
 import { renderMarkdown } from '@/lib/markdown'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
 import { PhotoStrip } from '@/components/PhotoStrip'
+import { PresenterNames } from '@/components/PresenterNames'
 import { SessionReader } from '@/components/SessionReader'
+import { JsonLd } from '@/components/JsonLd'
+import { eventSchema } from '@/lib/schema'
+import { pageMetadata, sessionDescription } from '@/lib/seo-meta'
 import { SITE, formatDate, weekNumber } from '@/lib/site'
 
 export async function generateStaticParams() {
@@ -23,15 +27,14 @@ export async function generateMetadata({
   const { slug } = await params
   const s = await fileStore().get(slug)
   if (!s) return { title: 'Session not found' }
-  return {
+  return pageMetadata({
     title: s.meta.title,
-    description: s.meta.summary,
-    openGraph: {
-      title: s.meta.title,
-      description: s.meta.summary,
-      type: 'article',
-    },
-  }
+    description: sessionDescription(s.meta),
+    path: `/sessions/${slug}`,
+    type: 'article',
+    // Per-session card (title, date, week), served by ./opengraph-image.
+    image: `/sessions/${slug}/opengraph-image`,
+  })
 }
 
 export default async function SessionPage({
@@ -58,30 +61,15 @@ export default async function SessionPage({
   const newer = idx > 0 ? all[idx - 1] : null
   const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Event',
-    name: meta.title,
-    startDate: meta.date,
-    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    eventStatus: 'https://schema.org/EventScheduled',
-    location: {
-      '@type': 'Place',
-      name: 'The Foundry',
-      address: meta.location ?? SITE.location,
-    },
-    organizer: { '@type': 'Organization', name: 'PEI IT Alliance' },
-    description: meta.summary,
-    ...(meta.photos[0]
-      ? {
-          image: {
-            '@type': 'ImageObject',
-            url: `${SITE.url}${meta.photos[0].src}`,
-            caption: meta.photos[0].alt,
-          },
-        }
-      : {}),
-  }
+  const jsonLd = eventSchema({
+    slug,
+    title: meta.title,
+    date: meta.date,
+    summary: meta.summary,
+    address: meta.location ?? SITE.location,
+    imageUrl: meta.photos[0] ? `${SITE.url}${meta.photos[0].src}` : undefined,
+    imageCaption: meta.photos[0]?.alt,
+  })
 
   return (
     <div>
@@ -109,7 +97,9 @@ export default async function SessionPage({
           {meta.title}
         </h1>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
-          <span>Hosted by {meta.host}</span>
+          <span>
+            Hosted by <PresenterNames value={meta.host} />
+          </span>
           {typeof meta.attendance === 'number' && (
             <span className="mono">{meta.attendance} in the room</span>
           )}
@@ -182,10 +172,7 @@ export default async function SessionPage({
 
       <SiteFooter />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
     </div>
   )
 }

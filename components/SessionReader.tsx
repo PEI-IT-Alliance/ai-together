@@ -5,6 +5,7 @@ import type { Block } from '@/lib/types'
 import { kindMeta } from '@/lib/kinds'
 import { KindBadge } from './KindBadge'
 import { Prose } from './Prose'
+import { PresenterNames } from './PresenterNames'
 
 // Public recap as separate "documents": one step visible at a time, the rest
 // hidden. The run-of-show spine sits horizontally across the top so the block
@@ -88,7 +89,10 @@ export function SessionReader({
           </span>
           <KindBadge kind={block.meta.kind} />
           {block.meta.presenter && (
-            <span className="text-sm text-ink-soft">{block.meta.presenter}</span>
+            <PresenterNames
+              value={block.meta.presenter}
+              className="text-sm text-ink-soft"
+            />
           )}
         </div>
 

@@ -1,9 +1,12 @@
 import { kindMeta } from './kinds'
 import { sessionPresenters } from './parse'
+import { parsePresenters, presenterKey } from './presenters'
+
+export { presenterKey }
 import type { Session } from './types'
 
 // Build-time derivations for /presenters and /takeaways (PRD §10.4). Names are
-// normalised on trim + case-insensitive match. Contact addresses are never
+// split into individual people and normalised (see lib/presenters.ts). Contact addresses are never
 // rendered publicly — only surfaced in the studio.
 
 export interface PresenterBlockRef {
@@ -23,14 +26,6 @@ export interface PresenterEntry {
   blocks: PresenterBlockRef[]
 }
 
-export function presenterKey(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
 export function buildPresenterIndex(sessions: Session[]): PresenterEntry[] {
   const map = new Map<string, PresenterEntry>()
   // newest first for a nicer default order
@@ -39,18 +34,21 @@ export function buildPresenterIndex(sessions: Session[]): PresenterEntry[] {
   )
   for (const session of ordered) {
     for (const block of session.blocks) {
-      const name = block.meta.presenter?.trim()
-      if (!name) continue
-      const key = presenterKey(name)
-      if (!map.has(key)) map.set(key, { name, key, blocks: [] })
-      map.get(key)!.blocks.push({
-        slug: session.slug,
-        date: session.meta.date,
-        sessionTitle: session.meta.title,
-        blockTitle: block.title,
-        kind: kindMeta(block.meta.kind)?.kind ?? null,
-        takeaway: block.meta.takeaway?.trim() || undefined,
-      })
+      // One block can credit several people ("A, B"); non-people such as
+      // "Various" are skipped here so the index, the sitemap and
+      // generateStaticParams (which all read this) agree.
+      for (const { name, key, linkable } of parsePresenters(block.meta.presenter)) {
+        if (!linkable) continue
+        if (!map.has(key)) map.set(key, { name, key, blocks: [] })
+        map.get(key)!.blocks.push({
+          slug: session.slug,
+          date: session.meta.date,
+          sessionTitle: session.meta.title,
+          blockTitle: block.title,
+          kind: kindMeta(block.meta.kind)?.kind ?? null,
+          takeaway: block.meta.takeaway?.trim() || undefined,
+        })
+      }
     }
   }
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name))

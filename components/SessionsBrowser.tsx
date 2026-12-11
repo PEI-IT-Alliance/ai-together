@@ -59,35 +59,48 @@ export function SessionsBrowser({ items }: { items: BrowserItem[] }) {
           {filtered.map((s) => {
             const wk = weekNumber(s.date)
             return (
-              <Link
+              <div
                 key={s.slug}
-                href={`/sessions/${s.slug}`}
-                className="group flex gap-4 rounded-xl border border-rule bg-paper p-3 no-underline transition-colors hover:border-rule-strong"
+                className="rounded-xl border border-rule bg-paper transition-colors hover:border-rule-strong"
               >
-                <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-lg bg-panel-2">
-                  {s.leadPhoto && (
-                    <Image
-                      src={s.leadPhoto.src}
-                      alt={s.leadPhoto.alt}
-                      fill
-                      sizes="128px"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="mono text-[0.68rem] uppercase tracking-wider text-ink-soft">
-                    {wk ? `Week ${wk} · ` : ''}
-                    {formatDateShort(s.date)}
-                  </p>
-                  <h3 className="font-display text-[1.05rem] leading-snug text-ink">
-                    {s.title}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-sm text-ink-soft">
-                    {s.summary}
-                  </p>
-                </div>
-              </Link>
+                <Link
+                  href={`/sessions/${s.slug}`}
+                  className="group flex gap-4 p-3 no-underline"
+                >
+                  <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-lg bg-panel-2">
+                    {s.leadPhoto && (
+                      <Image
+                        src={s.leadPhoto.src}
+                        alt={s.leadPhoto.alt}
+                        fill
+                        sizes="128px"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="mono text-[0.68rem] uppercase tracking-wider text-ink-soft">
+                      {wk ? `Week ${wk} · ` : ''}
+                      {formatDateShort(s.date)}
+                    </p>
+                    <h3 className="font-display text-[1.05rem] leading-snug text-ink">
+                      {s.title}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-sm text-ink-soft">
+                      {s.summary}
+                    </p>
+                  </div>
+                </Link>
+                {/* Sibling link, not nested: anchors cannot contain anchors. */}
+                <p className="px-3 pb-3 text-sm">
+                  <Link
+                    href={`/sessions/${s.slug}/recap`}
+                    className="mono text-[0.7rem] uppercase tracking-wider no-underline hover:underline"
+                  >
+                    Recap →
+                  </Link>
+                </p>
+              </div>
             )
           })}
         </div>

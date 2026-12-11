@@ -2,7 +2,7 @@
 title: Knowledge
 date: 2026-09-14
 host: PEI IT Alliance
-summary: AI tips and tricks collected across sessions, independent of any one week.
+summary: AI tips and tricks collected across AI Together sessions at The Foundry, independent of any one week. Hard-won lessons from the room.
 tags: [knowledge]
 ---
 

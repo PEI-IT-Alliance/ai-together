@@ -1,15 +1,19 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo-meta'
 import Link from 'next/link'
 import { publishedSessions } from '@/lib/public-data'
 import { buildTakeaways } from '@/lib/derive'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
+import { PresenterNames } from '@/components/PresenterNames'
 import { KindBadge } from '@/components/KindBadge'
 import { formatDateShort } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Takeaways',
-  description: 'Every takeaway from every AI Together session. Scan and steal.',
-}
+  description:
+    'Every takeaway from every AI Together session at The Foundry, collected in one place. Scan the list and steal what works for you.',
+  path: '/takeaways',
+})
 
 export default async function TakeawaysPage() {
   const takeaways = buildTakeaways(await publishedSessions())
@@ -40,7 +44,7 @@ export default async function TakeawaysPage() {
                   </p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
                     <KindBadge kind={t.kind} />
-                    {t.presenter && <span>{t.presenter}</span>}
+                    {t.presenter && <PresenterNames value={t.presenter} />}
                     <span aria-hidden>·</span>
                     <Link
                       href={`/sessions/${t.slug}`}

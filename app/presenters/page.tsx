@@ -1,14 +1,17 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo-meta'
 import Link from 'next/link'
 import { publishedSessions } from '@/lib/public-data'
 import { buildPresenterIndex } from '@/lib/derive'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
 import { formatDateShort } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Presenters',
-  description: 'Everyone who has led a block at AI Together.',
-}
+  description:
+    "Everyone who has led a block at AI Together, the weekly hands-on AI session at The Foundry. See each presenter's sessions and takeaways.",
+  path: '/presenters',
+})
 
 export default async function PresentersPage() {
   const presenters = buildPresenterIndex(await publishedSessions())

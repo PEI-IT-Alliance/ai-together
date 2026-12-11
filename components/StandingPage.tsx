@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { fileStore } from '@/lib/store/filesystem'
 import { renderMarkdown } from '@/lib/markdown'
 import { Prose } from '@/components/Prose'
+import { pageMetadata, truncateAtWord } from '@/lib/seo-meta'
 import { linkTarget } from '@/lib/links'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
 
@@ -15,10 +16,11 @@ import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
 export async function standingPageMetadata(slug: string): Promise<Metadata> {
   const doc = await fileStore().getPage(slug)
   if (!doc) return { title: 'Not found' }
-  return {
+  return pageMetadata({
     title: doc.meta.title,
-    description: doc.meta.summary,
-  }
+    description: truncateAtWord(doc.meta.summary ?? ''),
+    path: `/${slug}`,
+  })
 }
 
 export async function StandingPage({

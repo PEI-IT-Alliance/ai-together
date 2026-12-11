@@ -1,13 +1,16 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo-meta'
 import { fileStore } from '@/lib/store/filesystem'
 import { sessionKinds } from '@/lib/parse'
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
 import { SessionsBrowser, type BrowserItem } from '@/components/SessionsBrowser'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Sessions',
-  description: 'Every AI Together session, newest first.',
-}
+  description:
+    'Every AI Together session at The Foundry in Charlottetown, newest first. Filter by topic or level to find the recaps and takeaways you missed.',
+  path: '/sessions',
+})
 
 export default async function SessionsPage() {
   const store = fileStore()

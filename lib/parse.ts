@@ -12,6 +12,7 @@ import {
   type SessionSummary,
 } from './types'
 import { kindMeta } from './kinds'
+import { parsePresenters } from './presenters'
 
 // One parser, one behaviour. Pure and synchronous so studio preview, present
 // mode, and the static build all agree (PRD §5.3). No DOM, no fs.
@@ -319,8 +320,9 @@ function firstParagraph(md: string): string {
 export function sessionPresenters(session: Session): string[] {
   const seen = new Map<string, string>() // lower -> display
   for (const b of session.blocks) {
-    const name = b.meta.presenter?.trim()
-    if (name && !seen.has(name.toLowerCase())) seen.set(name.toLowerCase(), name)
+    for (const { name } of parsePresenters(b.meta.presenter)) {
+      if (!seen.has(name.toLowerCase())) seen.set(name.toLowerCase(), name)
+    }
   }
   return [...seen.values()]
 }

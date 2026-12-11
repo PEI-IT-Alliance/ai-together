@@ -14,3 +14,16 @@ export async function publishedSessions(): Promise<Session[]> {
   }
   return sessions
 }
+
+/** Slugs of the published supplemental docs, served at
+ * /sessions/supplemental/<slug>. Exported so the sitemap can list them. */
+export async function publishedSupplementalSlugs(): Promise<string[]> {
+  const store = fileStore()
+  const slugs = await store.listSupplemental()
+  const docs = await Promise.all(slugs.map((s) => store.getSupplemental(s)))
+  return slugs.filter((_, i) => docs[i]?.meta.published).sort()
+}
+
+export function supplementalPath(slug: string): string {
+  return `/sessions/supplemental/${slug}`
+}
